@@ -1,0 +1,299 @@
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* ---------- Theme: black and white, with a hint of galaxy violet ---------- */
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --ink: #000;
+  --soft: #555;
+  --rule: #cfcfcf; --violet: #5b2bc4;
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --strip-h: 3rem;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #000;
+  --ink: #fff;
+  --soft: #ababab;
+  --rule: #3d3d3d; --violet: #a88bfa;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-color: var(--ink) var(--paper); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 "Archivo", "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ol { list-style: none; }
+h1, h2 { font-weight: 800; letter-spacing: -.025em; word-spacing: .06em; line-height: 1; text-wrap: balance; }
+h1 { font-size: clamp(2.75rem, 7vw, 6rem); }
+h2 { font-size: clamp(2rem, 4vw, 3.5rem); }
+h3 { font-size: 1.125rem; font-weight: 750; line-height: 1.3; }
+p { max-width: 65ch; text-wrap: pretty; }
+img { display: block; width: 100%; height: auto; } /* photos keep their full color: no filters */
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+a:hover { text-decoration-thickness: 3px; text-decoration-color: var(--violet); }
+/* Text links: an up-right arrow instead of an underline. Added here, so new links get it too. */
+main :is(p, dd, figcaption) a, .site-footer p a { display: inline-flex; align-items: center; gap: .3em; text-decoration: none; overflow-wrap: anywhere; }
+main :is(p, dd, figcaption) a::after, .site-footer p a::after {
+  content: ""; flex: none; width: .8em; height: .8em; background: currentColor; transition: translate .3s var(--ease);
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 19 19 5M7 5h12v12' fill='none' stroke='%23000' stroke-width='2.5'/%3E%3C/svg%3E");
+  -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+}
+main :is(p, dd, figcaption) a:hover, .site-footer p a:hover { color: var(--violet); }
+main :is(p, dd, figcaption) a:hover::after, .site-footer p a:hover::after { translate: 2px -2px; }
+abbr { text-decoration: none; }
+::selection { background: var(--violet); color: var(--paper); }
+:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+figcaption { margin-top: .6rem; font-size: .9375rem; color: var(--soft); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: var(--gutter); top: -5rem; z-index: 10; padding: .75rem 1rem; background: var(--ink); color: var(--paper); }
+.skip:focus { top: .5rem; }
+
+/* ---------- Header and theme toggle ---------- */
+.site-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem var(--gutter); }
+.site-header nav { display: flex; gap: clamp(1rem, 3vw, 2rem); }
+.site-header nav a { padding: .65rem 0; font-weight: 600; text-decoration-color: transparent; white-space: nowrap; }
+.site-header nav a:hover, .site-header nav a[aria-current] { text-decoration-color: var(--violet); text-decoration-thickness: 3px; }
+.header-tools { display: flex; align-items: center; gap: .5rem; }
+.theme-toggle {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0;
+  color: inherit; background: none; border: 0; border-radius: 50%; cursor: pointer;
+}
+.theme-toggle[hidden] { display: none; }
+.theme-toggle:hover { color: var(--violet); }
+.theme-toggle svg { transition: rotate .6s var(--ease); }
+[data-theme="dark"] .theme-toggle svg { rotate: 180deg; }
+.avatar { flex: none; width: 2.75rem; height: 2.75rem; border-radius: 50%; }
+.avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.avatar:hover { outline: 2px solid var(--violet); outline-offset: 2px; }
+.avatar:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; }
+
+/* ---------- Cover: the 12-week calendar ---------- */
+.cover { display: flex; flex-direction: column; min-height: calc(100svh - 4.75rem); padding: clamp(1rem, 3vh, 2.5rem) var(--gutter) var(--gutter); }
+.cover-head { position: relative; isolation: isolate; display: grid; gap: 1.25rem; padding-block: clamp(1rem, 4vh, 2.5rem); margin-bottom: clamp(1rem, 3vh, 2rem); }
+/* Galaxy behind the name: full strength on the right, faded out under the text so it stays readable. */
+.cover-head::before {
+  content: ""; position: absolute; z-index: -1; inset: -1.5rem calc(-1 * var(--gutter)) -1rem;
+  background: linear-gradient(rgb(91 43 196 / .22), rgb(91 43 196 / .22)), url("../images/galaxy-strip.webp") 60% 50% / cover;
+  filter: brightness(1.35);
+  --across: linear-gradient(90deg, transparent 40%, rgb(0 0 0 / .18) 64%, rgb(0 0 0 / .9) 90%);
+  --down: linear-gradient(transparent, #000 35%, #000 65%, transparent);
+  -webkit-mask: var(--across), var(--down); -webkit-mask-composite: source-in;
+  mask: var(--across), var(--down); mask-composite: intersect;
+}
+.cover-head p { max-width: 34ch; font-size: 1.125rem; line-height: 1.45; }
+.calendar {
+  flex: 1; display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr;
+  border-top: 1px solid var(--ink); border-left: 1px solid var(--ink);
+}
+.calendar li { display: flex; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.calendar a {
+  position: relative; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: .5rem;
+  padding: clamp(.6rem, 1.2vw, 1.1rem);
+  text-decoration: none;
+}
+/* Hover or focus shows that week's photo 1, dimmed so the number stays readable.
+   The galaxy sits underneath and shows when a week has no photo yet. */
+.calendar li:nth-child(1) a { --photo: url("../photos/week-1/1.jpeg"); }
+.calendar li:nth-child(2) a { --photo: url("../photos/week-2/1.jpeg"); }
+.calendar li:nth-child(3) a { --photo: url("../photos/week-3/1.jpeg"); }
+.calendar li:nth-child(4) a { --photo: url("../photos/week-4/1.jpeg"); }
+.calendar li:nth-child(5) a { --photo: url("../photos/week-5/1.jpeg"); }
+.calendar li:nth-child(6) a { --photo: url("../photos/week-6/1.jpeg"); }
+.calendar li:nth-child(7) a { --photo: url("../photos/week-7/1.jpeg"); }
+.calendar li:nth-child(8) a { --photo: url("../photos/week-8/1.jpeg"); }
+.calendar li:nth-child(9) a { --photo: url("../photos/week-9/1.jpeg"); }
+.calendar li:nth-child(10) a { --photo: url("../photos/week-10/1.jpeg"); }
+.calendar li:nth-child(11) a { --photo: url("../photos/week-11/1.jpeg"); }
+.calendar li:nth-child(12) a { --photo: url("../photos/week-12/1.jpeg"); }
+.calendar a:hover, .calendar a:focus-visible {
+  background: linear-gradient(rgb(0 0 0 / .45), rgb(0 0 0 / .45)), var(--photo) 50% 40% / cover no-repeat, #000 url("../images/galaxy-strip.webp") 66% 50% / cover;
+  color: #fff;
+}
+.calendar a:focus-visible { outline-offset: 4px; z-index: 1; }
+.cal-number { font-size: clamp(4.25rem, min(15vw, 30svh), 17rem); font-weight: 850; font-stretch: 62%; line-height: .8; letter-spacing: .01em; padding-top: .06em; font-variant-numeric: lining-nums; }
+.cal-label { font-size: .9375rem; }
+
+/* ---------- Facts ---------- */
+dt { font-size: .9375rem; color: var(--soft); }
+dd { font-weight: 650; }
+.facts { padding: 0 var(--gutter) clamp(3rem, 7vw, 6rem); }
+.facts dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 1.5rem 2rem; }
+
+/* ---------- Sticky week strip ---------- */
+.strip { position: sticky; top: 0; z-index: 5; background: var(--paper); border-block: 1px solid var(--ink); }
+.strip ol { display: grid; grid-template-columns: repeat(12, 1fr); }
+.strip a { display: grid; place-items: center; height: var(--strip-h); font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums; }
+.strip a:hover { text-decoration: underline 3px var(--violet); }
+.strip a[aria-current] { background: var(--violet); color: var(--paper); }
+.strip a[aria-current]:hover { text-decoration-color: currentColor; }
+.strip a:focus-visible { outline-offset: -5px; }
+.strip a[aria-current]:focus-visible { outline-color: var(--paper); }
+
+/* ---------- Weekly entries ---------- */
+.week {
+  --gap: clamp(2rem, 5vw, 5rem); --sky-x: 65%;
+  position: relative;
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 2rem var(--gap);
+  padding: clamp(3.5rem, 8vw, 7.5rem) var(--gutter);
+  background: var(--paper); color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+  scroll-margin-top: var(--strip-h);
+}
+/* Each week's numeral stands on its own panel of night sky; the entry stays on plain paper. */
+.week:nth-of-type(3n + 2) { --sky-x: 42%; }
+.week:nth-of-type(3n) { --sky-x: 86%; }
+.week::before {
+  content: ""; position: absolute; inset: 0 auto 0 0;
+  width: calc(var(--gutter) + (100% - 2 * var(--gutter) - var(--gap)) / 3 + var(--gap) / 2);
+  background: linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .35)), #000 url("../images/galaxy-sky.webp") var(--sky-x) 50% / cover;
+}
+.week--inverse::before { display: none; }
+/* Every fourth week closes a month under a night sky, in both themes.
+   The galaxy glows behind the numeral and fades to near black under the text. */
+.week--inverse {
+  --paper: #000; --ink: #fff; --soft: #ababab; --rule: #3d3d3d; --violet: #a88bfa;
+  --sky-x: 92%;
+  background: linear-gradient(90deg, rgb(0 0 0 / .4) 12%, rgb(0 0 0 / .86) 40%), #000 url("../images/galaxy-sky.webp") var(--sky-x) 50% / cover;
+}
+#week-8 { --sky-x: 72%; }
+#week-12 { --sky-x: 100%; }
+.week-mark { position: sticky; top: calc(var(--strip-h) + 2rem); align-self: start; color: #fff; }
+.week-number { font-size: clamp(8rem, 30vw, 29rem); font-weight: 850; font-stretch: 62%; line-height: .74; letter-spacing: .01em; margin-left: -.02em; padding-top: .04em; }
+/* Photos sit in one row that swipes or scrolls sideways; main.js adds the arrow buttons.
+   All share one height. Very tall photos are trimmed to 3:4. */
+.week-photos {
+  --h: clamp(24rem, 46vw, 36rem);
+  position: relative; display: flex; gap: clamp(.75rem, 1.4vw, 1.25rem); margin-top: 2rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none;
+}
+.week-photos::-webkit-scrollbar { display: none; }
+.week-photos img { flex: none; width: auto; height: var(--h); min-width: min(100%, var(--h) * .75); max-width: 100%; object-fit: cover; scroll-snap-align: start; }
+/* A single photo is never cropped; a tall one is kept to a comfortable height. */
+.week-photos img:only-child { height: auto; min-width: 0; max-height: 48rem; }
+.photo-controls { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; }
+.photo-controls[hidden] { display: none; }
+.photo-controls p { margin-right: auto; font-size: .9375rem; color: var(--soft); }
+.photo-controls button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; color: inherit; background: none; border: 1px solid currentColor; border-radius: 50%; cursor: pointer; }
+.photo-controls button:hover { color: var(--violet); }
+.photo-controls button[aria-disabled="true"] { color: var(--soft); opacity: .5; cursor: default; }
+.photo-note { display: flex; gap: .5rem; margin-top: 1rem; font-size: .9375rem; line-height: 1.5; color: var(--soft); }
+.photo-note svg { flex: none; margin-top: .15rem; }
+.week-story { display: flow-root; margin-top: 2rem; font-size: 1.1875rem; }
+.week-story, .week-story ~ p { text-align: justify; hyphens: auto; }
+/* More paragraphs: add plain <p> lines after the week-story one. */
+.week-story ~ p { margin-top: 1.5rem; font-size: 1.1875rem; }
+/* Drop cap: the first letter stands three lines tall. */
+.week-story::first-letter { float: left; margin: .06em .09em 0 -.04em; font-size: 5.65em; font-weight: 800; line-height: .74; }
+.growth ul { padding-left: 1.1rem; }
+li::marker { color: var(--soft); }
+
+/* ---------- Profile ---------- */
+/* Swap the portrait with the theme. */
+.dark-only, [data-theme="dark"] .light-only { display: none; }
+[data-theme="dark"] .dark-only { display: block; }
+.profile > section { padding: clamp(3rem, 7vw, 6.5rem) var(--gutter); }
+.profile .lead, .company p, .reflection p { text-align: justify; hyphens: auto; }
+.profile dl { margin-top: 2rem; border-top: 1px solid var(--ink); }
+.profile dl div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--rule); }
+.profile .profile-intro { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: end; padding-top: 1.5rem; }
+.lead { margin-top: 1.5rem; font-size: 1.25rem; line-height: 1.5; }
+.company { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; position: relative; --band: clamp(2rem, 5svh, 3rem); }
+.profile .company { padding-top: calc(var(--band) + clamp(3rem, 7vw, 6.5rem)); }
+.company::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--band); background: #000 url("../images/galaxy-strip.webp") 66% 50% / cover; }
+.company h2, .growth h2 { margin-bottom: 1.25rem; }
+.growth { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem clamp(2rem, 5vw, 5rem); border-top: 1px solid var(--ink); }
+.growth li { padding: .3rem 0; font-size: 1.1875rem; }
+/* Night sky in both themes, so its text is always white. */
+.reflection { --paper: #000; --violet: #a88bfa; background: linear-gradient(90deg, rgb(0 0 0 / .6) 70%, rgb(0 0 0 / .25)), #000 url("../images/galaxy-sky.webp") 60% 50% / cover; color: #fff; }
+.reflection p { margin-top: 1.5rem; max-width: 68ch; font-size: clamp(1.375rem, 2.4vw, 2rem); line-height: 1.4; }
+
+/* ---------- Footer ---------- */
+.site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.5rem 3rem; padding: clamp(3rem, 6vw, 5rem) var(--gutter); }
+.footer-name { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.to-top { display: grid; justify-items: center; gap: .5rem; }
+.to-top a { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid currentColor; border-radius: 50%; }
+.to-top a:hover { color: var(--violet); }
+.to-top svg { transition: translate .3s var(--ease); }
+.to-top a:hover svg { translate: 0 -3px; }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 1000px) {
+  /* The galaxy sits behind the numeral and title, then fades to black. */
+  .week--inverse {
+    --sky-x: 60%;
+    background: linear-gradient(rgb(0 0 0 / .3) 10rem, #000 26rem), url("../images/galaxy-sky.webp") var(--sky-x) 0 / max(100%, 57rem) auto no-repeat, #000;
+  }
+  #week-8 { --sky-x: 45%; }
+  #week-12 { --sky-x: 75%; }
+  /* Text spans the full width here, so dim the whole sky. */
+  .reflection { background: linear-gradient(rgb(0 0 0 / .5), rgb(0 0 0 / .5)), #000 url("../images/galaxy-sky.webp") 12% 50% / cover; }
+}
+@media (max-width: 800px) {
+  .calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cal-number { font-size: clamp(4rem, 26vw, 12rem); }
+  .cover-head::before { top: -1rem; bottom: auto; height: 11.5rem; }
+  .week, .profile .profile-intro, .company { grid-template-columns: minmax(0, 1fr); }
+  .week-mark { position: static; display: flex; align-items: end; gap: 1.25rem; }
+  /* One column: the sky panel becomes a band across the top of the week. */
+  .week::before { display: none; }
+  .week:not(.week--inverse) { padding-top: 0; }
+  .week:not(.week--inverse) .week-mark {
+    margin-inline: calc(-1 * var(--gutter)); padding: 2.5rem var(--gutter) 2rem;
+    background: linear-gradient(rgb(0 0 0 / .35), rgb(0 0 0 / .35)), #000 url("../images/galaxy-sky.webp") var(--sky-x) 60% / max(100%, 50rem) auto;
+  }
+  .week-number { font-size: 9rem; }
+  .site-footer { flex-flow: column; align-items: start; }
+  .to-top { order: -1; align-self: end; }
+  .to-top p { font-size: .8125rem; color: var(--soft); }
+  /* Smaller drop cap: two lines tall. */
+  .week-story::first-letter { margin-top: .115em; font-size: 3.33em; }
+}
+@media (max-width: 560px) {
+  /* A little taller than the two-line name, but it ends before the full-width text below. */
+  .cover-head::before { top: -.9rem; height: 9.25rem; --across: linear-gradient(90deg, transparent 35%, rgb(0 0 0 / .2) 60%, rgb(0 0 0 / .9) 92%); }
+  .growth { grid-template-columns: minmax(0, 1fr); }
+  .profile dl div { grid-template-columns: 6.5rem minmax(0, 1fr); }
+}
+
+/* ---------- Theme change: the new theme sweeps out from the button ---------- */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: sweep .7s var(--ease); }
+@keyframes sweep {
+  from { clip-path: circle(0 at var(--x, 100%) var(--y, 0)); }
+  to { clip-path: circle(150vmax at var(--x, 100%) var(--y, 0)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html, .week-photos { scroll-behavior: auto; }
+  .theme-toggle svg, .to-top svg { transition: none; }
+  main a::after, .site-footer p a::after { transition: none !important; translate: none !important; }
+  .to-top a:hover svg { translate: none; }
+  ::view-transition-new(root) { animation: none; }
+}
+@media print {
+  /* Printers drop backgrounds, so print everything as black on white. */
+  :root, .week, .reflection { --paper: #fff !important; --ink: #000 !important; --soft: #555 !important; --rule: #cfcfcf !important; }
+  .week, .reflection, .week:not(.week--inverse) .week-mark { background: none; }
+  .week::before { display: none; }
+  .week-mark, .reflection { color: #000; }
+  .week-mark { position: static; }
+  .site-header, .strip, .skip { display: none; }
+  .cover-head::before { display: none; }
+  .week { break-inside: avoid; }
+  .week-photos { --h: 14rem; flex-wrap: wrap; overflow: visible; }
+  .photo-controls { display: none; }
+}
