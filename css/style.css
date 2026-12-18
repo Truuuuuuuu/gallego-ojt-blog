@@ -209,9 +209,11 @@ dd { font-weight: 650; }
 li::marker { color: var(--soft); }
 
 /* ---------- Profile ---------- */
-/* Swap the portrait with the theme. */
+/* Swap the portrait with the theme. main.js then sets data-portrait, which holds the current photo until the next is ready. */
 .dark-only, [data-theme="dark"] .light-only { display: none; }
 [data-theme="dark"] .dark-only { display: block; }
+[data-portrait="light"] .light-only, [data-portrait="dark"] .dark-only { display: block !important; }
+[data-portrait="light"] .dark-only, [data-portrait="dark"] .light-only { display: none !important; }
 .profile > section { padding: clamp(3rem, 7vw, 6.5rem) var(--gutter); }
 .profile .lead, .company p, .reflection p { text-align: justify; hyphens: auto; }
 .profile dl { margin-top: 2rem; border-top: 1px solid var(--ink); }

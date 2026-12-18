@@ -7,6 +7,9 @@
 <meta name="description" content="Profile of OJT intern Nhel Jhon Gallego.">
 <meta name="color-scheme" content="light">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Both portraits load up front, so changing the theme never waits for one. -->
+<link rel="preload" href="photos/gallego.jpeg" as="image" type="image/jpeg">
+<link rel="preload" href="photos/gallego-dark-992.jpeg" as="image" type="image/jpeg">
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/favicon.png">
 <link rel="stylesheet" href="css/style.css">
@@ -36,8 +39,8 @@
 <section class="profile-intro">
   <figure>
     <!-- Two versions of the portrait: the first shows in the light theme, the second in the dark theme. -->
-    <img class="light-only" src="photos/gallego.jpeg" alt="Portrait of Nhel Jhon Gallego" width="992" height="973">
-    <img class="dark-only" src="photos/gallego-dark.jpeg" alt="Portrait of Nhel Jhon Gallego" width="992" height="973">
+    <img class="light-only" src="photos/gallego.jpeg" alt="Portrait of Nhel Jhon Gallego" width="992" height="973" decoding="sync">
+    <img class="dark-only" src="photos/gallego-dark-992.jpeg" alt="Portrait of Nhel Jhon Gallego" width="992" height="973" decoding="sync">
   </figure>
   <div>
     <h1>Nhel Jhon Gallego</h1>

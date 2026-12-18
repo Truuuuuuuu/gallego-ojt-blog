@@ -8,6 +8,23 @@ const labelToggle = () => {
   toggle.title = label;
 };
 
+// Portrait: follows the theme, but keeps the current photo until the other one is ready
+const portrait = document.querySelector(".profile-intro figure");
+const readyPortraits = new Set();
+const showPortrait = () => {
+  const wanted = isDark() ? "dark" : "light";
+  if (portrait && readyPortraits.has(wanted)) portrait.dataset.portrait = wanted;
+};
+if (portrait) {
+  portrait.dataset.portrait = isDark() ? "dark" : "light";
+  ["light", "dark"].forEach((name) => {
+    portrait.querySelector(`.${name}-only`).decode().then(() => {
+      readyPortraits.add(name);
+      showPortrait();
+    }, () => { /* failed to load: keep the current photo */ });
+  });
+}
+
 toggle.hidden = false;
 labelToggle();
 
@@ -15,6 +32,7 @@ toggle.addEventListener("click", () => {
   const next = isDark() ? "light" : "dark";
   const apply = () => {
     root.dataset.theme = next;
+    showPortrait();
     labelToggle();
   };
   try { localStorage.setItem("theme", next); } catch { /* storage blocked: theme lasts for this page only */ }
