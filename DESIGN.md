@@ -32,3 +32,4 @@ A big-number wall calendar. Weeks are found by numeral, not by cards.
 - **Rhythm:** weeks 4, 8 and 12 close each month under a night sky.
 - **State:** current week is filled violet in the sticky strip.
 - **Motion:** one moment, the theme sweep from the toggle. Off under reduced motion.
+- **Loading:** a gray shimmer (`--rule` and `--paper`) holds each photo's space until it loads. Under reduced motion it is a still gray block.

@@ -26,6 +26,15 @@ toggle.addEventListener("click", () => {
   document.startViewTransition(apply);
 });
 
+// Photo skeletons: a shimmer fills each photo's space until it loads or fails
+document.querySelectorAll("main img").forEach((img) => {
+  if (img.complete) return;
+  const done = () => img.classList.remove("is-loading");
+  img.classList.add("is-loading");
+  img.addEventListener("load", done, { once: true });
+  img.addEventListener("error", done, { once: true });
+});
+
 // Mark the week being read in the sticky strip
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(({ target, isIntersecting }) => {
